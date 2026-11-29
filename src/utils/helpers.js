@@ -10,7 +10,8 @@ const getFileName = () => {
 
 const getLineColor = (row, normalColor = 'textSecondary') => {
 	if (row?.isExpense)
-		return (row?.amount > 1000 && row?.type === 'brl') || (row?.amount > 100 && row?.type === 'usd')
+		return (row?.amount > process.env.NEXT_PUBLIC_DEFAULT_AMOUNT_TOP && row?.type === 'brl') ||
+			(row?.amount > 100 && row?.type === 'usd')
 			? 'error'
 			: normalColor
 
