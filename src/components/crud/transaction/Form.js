@@ -28,6 +28,7 @@ import CategorySelect from '@/components/CategorySelect'
 import objectId from 'bson-objectid'
 import SubCategorySelect from '@/components/SubCategorySelect'
 import { typeList } from '@/utils/helpers'
+import MuiImageField from '@/components/inputs/MuiImageField'
 
 const schema = yup.object().shape({
 	category: yup
@@ -54,7 +55,18 @@ const schema = yup.object().shape({
 		.required(),
 	amount: yup.number().min(0).required(),
 	type: yup.string().required(),
-	description: yup.string().nullable()
+	description: yup.string().nullable(),
+	image: yup
+		.mixed()
+		.nullable()
+		.test('fileSize', 'La imagen no puede superar 1MB', value => {
+			if (!value?.file) return true
+			return value.file.size <= 1024 * 1024
+		})
+		.test('fileType', 'Solo imágenes', value => {
+			if (!value?.file) return true
+			return value.file.type.startsWith('image/')
+		})
 })
 
 const defaultValues = {
@@ -213,6 +225,11 @@ const Form = ({ predefinedDay, item, onClose = () => {} }) => {
 				date: moment(data?.date).set({ h: 8, m: 0, s: 0, milliseconds: 0 }).valueOf()
 			}
 
+			if (data?.image?.base64) {
+				preparedData.imageBase64 = data.image.base64
+			}
+			delete preparedData.image
+
 			if (!preparedData?.isRecurrent) {
 				delete preparedData['weekDays']
 				delete preparedData['monthDays']
@@ -350,14 +367,24 @@ const Form = ({ predefinedDay, item, onClose = () => {} }) => {
 						</BoxRow>
 					</>
 				)}
-				<Box sx={styles.container}>
+				<BoxRow extraclasses={{ alignItems: 'flex-start' }}>
+					<MuiImageField
+						control={control}
+						fieldName={'image'}
+						errors={errors}
+						options={{ label: t('transactions:image') }}
+					/>
 					<MuiTextfield
 						control={control}
 						errors={errors}
 						fieldName={'description'}
-						options={{ label: t('transactions:description'), multiline: true }}
+						options={{
+							label: t('transactions:description'),
+							multiline: true,
+							rows: 6
+						}}
 					/>
-				</Box>
+				</BoxRow>
 				<FormActionButtons onClose={onClose} onClick={handleSubmit(onSubmit)} />
 			</Box>
 		</SimpleModal>

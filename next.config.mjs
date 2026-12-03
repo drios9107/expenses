@@ -1,8 +1,18 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-    experimental: {
-        serverComponentsExternalPackages: ['bson']
-    }
-};
+	images: {
+		remotePatterns: [
+			{
+				protocol: 'https',
+				hostname: 'res.cloudinary.com',
+				port: '',
+				pathname: '/xwql7lem/**'
+			}
+		]
+	},
+	experimental: {
+		serverComponentsExternalPackages: ['bson']
+	}
+}
 
-export default nextConfig;
+export default nextConfig

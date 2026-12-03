@@ -18,6 +18,7 @@ import DataListAdvancedSearch from '@/components/DataListAdvancedSearch'
 import TypographyIconCell from '@/components/TypographyIconCell'
 import RawMultiTransactions from '@/components/crud/transaction/RawMultiTransactions'
 import { useSession } from 'next-auth/react'
+import Image from 'next/image'
 
 const Transaction = ({ params }) => {
 	const [openRawMultiTransaction, setOpenRawMultiTransaction] = useState(false)
@@ -44,6 +45,17 @@ const Transaction = ({ params }) => {
 
 	const columns = useMemo(
 		() => [
+			{
+				width: 100,
+				field: 'image',
+				renderHeader: () => <ColumnHeader title={t('image')} />,
+				renderCell: ({ row }) =>
+					row.image && (
+						<div style={styles.imageContainer}>
+							<Image src={row.image} alt="transaction image" fill style={{ objectFit: 'cover' }} />
+						</div>
+					)
+			},
 			{
 				flex: 2,
 				minWidth: 150,
@@ -199,5 +211,13 @@ const Transaction = ({ params }) => {
 export default Transaction
 
 const styles = {
-	icon: { height: '20px', width: '20px' }
+	icon: { height: '20px', width: '20px' },
+	imageContainer: {
+		width: '40px',
+		height: '40px',
+		position: 'relative',
+		boxShadow: '0px 4px 6px rgba(0, 0, 0, 0.1)',
+		borderRadius: '8px',
+		overflow: 'hidden'
+	}
 }

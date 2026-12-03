@@ -2,7 +2,7 @@ import ShowFieldErrors from '@/components/ShowFieldErrors'
 import { FormControl, InputAdornment, TextField } from '@mui/material'
 import { Controller } from 'react-hook-form'
 
-const MuiTextfield = ({ fieldName, control, errors, options = {}, rules = {} }) => {
+const MuiTextfield = ({ fieldName, control, errors, options = {}, rules = {}, extraclasses = {} }) => {
 	return (
 		<FormControl fullWidth>
 			<Controller
@@ -25,7 +25,7 @@ const MuiTextfield = ({ fieldName, control, errors, options = {}, rules = {} }) 
 								) : null
 							}
 						}}
-						sx={{ backgroundColor: '#fff', ...(options.sx ?? {}) }}
+						sx={{ backgroundColor: '#fff', ...extraclasses }}
 						{...options}
 					/>
 				)}

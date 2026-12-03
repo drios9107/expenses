@@ -77,7 +77,7 @@ export default function MuiImageField({ control, fieldName, errors, options = {}
 
 					<input
 						type="file"
-						accept=".jpg,.jpeg,.png,.gif"
+						accept=".jpg,.jpeg,.png,.gif,.webp"
 						hidden
 						disabled={disabled}
 						onChange={handleChange}
