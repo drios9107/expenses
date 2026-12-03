@@ -8,12 +8,15 @@ import FormActionButtons from '@/components/FormActionButtons'
 import MuiTextfieldWithoutControl from '@/components/inputs/MuiTextFieldWithoutControl'
 import moment from 'moment'
 import { useToast } from '@/hooks/useToast'
+import MuiSingleSelectFieldWithoutControl from '@/components/inputs/MuiSingleSelectFieldWithoutControl'
+import { typeList } from '@/utils/helpers'
 
 const RawMultiTransactions = ({ onClose = () => {} }) => {
 	const params = useParams()
 	const { t } = useTranslation(params?.lng ?? 'en', ['common', 'transactions'])
 	const { isLoading, createManyTransactions } = useTransaction()
 	const [allData, setAllData] = useState('')
+	const [type, setType] = useState('brl')
 	const { toastError } = useToast()
 
 	const onSubmit = useCallback(
@@ -26,7 +29,8 @@ const RawMultiTransactions = ({ onClose = () => {} }) => {
 
 				const [stringDate, category, subcategory, amount, description] = dataArray
 
-				const date = moment(stringDate.trim(), 'YYYY/MM/DD', true)
+				const isIncome = stringDate[0] === '+'
+				const date = moment(isIncome ? stringDate.slice(1).trim() : stringDate.trim(), 'YYYY/MM/DD', true)
 				if (!date.isValid()) return { error: `${t('transactions:invalid_date_in_line')} ${index + 1}` }
 
 				if (isNaN(amount)) return { error: `${t('transactions:invalid_amount_in_line')} ${index + 1}` }
@@ -37,8 +41,8 @@ const RawMultiTransactions = ({ onClose = () => {} }) => {
 					subcategory: subcategory.trim(),
 					amount: parseFloat(amount),
 					description: description.trim(),
-					type: 'brl',
-					isExpense: true,
+					type,
+					isExpense: !isIncome,
 					isRecurrent: false
 				}
 			})
@@ -52,12 +56,23 @@ const RawMultiTransactions = ({ onClose = () => {} }) => {
 
 			if (response) onClose()
 		},
-		[allData, createManyTransactions, onClose, t, toastError]
+		[allData, createManyTransactions, onClose, t, toastError, type]
 	)
 
 	return (
 		<SimpleModal onClose={onClose} title={t('common:create')} isLoading={isLoading}>
 			<Box sx={styles.container}>
+				<Box sx={styles.container}>
+					<MuiSingleSelectFieldWithoutControl
+						defaultValue={'brl'}
+						state={type}
+						setState={setType}
+						fieldName={'type'}
+						list={typeList}
+						options={{ label: t('transactions:type') }}
+						extraclasses={{ maxWidth: '120px', alignSelf: 'flex-end' }}
+					/>
+				</Box>
 				<Box sx={styles.container}>
 					<MuiTextfieldWithoutControl
 						fieldName={'description'}
